@@ -1,0 +1,340 @@
+/* Gamification Dashboard Elements */
+.profile-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.stat-box {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.stat-box-label {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.stat-box-val {
+  font-size: var(--font-size-xl);
+  font-weight: 800;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.stat-box-val svg {
+  width: 24px;
+  height: 24px;
+  stroke: var(--primary-color);
+  stroke-width: 2;
+  fill: none;
+}
+
+/* Habit Planner lists */
+.habit-section-layout {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 2rem;
+}
+
+.habit-list-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.habit-item-card {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: var(--transition-smooth);
+}
+
+.habit-item-card:hover {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.habit-info-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.habit-category-indicator {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.habit-category-indicator svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2;
+  fill: none;
+}
+
+.habit-text-block {
+  display: flex;
+  flex-direction: column;
+}
+
+.habit-title {
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.habit-impact-label {
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  color: var(--primary-color-light);
+  margin-top: 0.15rem;
+}
+
+.habit-log-btn {
+  padding: 0.5rem 1rem;
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  border-radius: var(--radius-sm);
+}
+
+/* History Logs */
+.logged-history-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-height: 380px;
+  overflow-y: auto;
+}
+
+.logged-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.15);
+  border: 1px solid var(--border-color);
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
+}
+
+.logged-details {
+  display: flex;
+  flex-direction: column;
+}
+
+.logged-title {
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.logged-meta {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.logged-delete-btn {
+  color: var(--color-danger);
+  opacity: 0.6;
+  transition: var(--transition-smooth);
+}
+
+.logged-delete-btn:hover {
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+/* Offsetting Forest Grid */
+.offsetting-status-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.forest-area-card {
+  min-height: 250px;
+  background: linear-gradient(to bottom, #090e18, #0e1b29);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.forest-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  z-index: 2;
+}
+
+.forest-title {
+  font-size: var(--font-size-md);
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.forest-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+  gap: 10px;
+  flex: 1;
+  align-content: flex-start;
+  z-index: 2;
+}
+
+.forest-tree {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: popTree 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.forest-tree svg {
+  width: 32px;
+  height: 32px;
+  fill: var(--primary-color);
+  filter: drop-shadow(0 0 4px rgba(16, 185, 129, 0.3));
+  transition: var(--transition-smooth);
+}
+
+.forest-tree:hover svg {
+  transform: scale(1.25) translateY(-2px);
+  fill: var(--primary-color-light);
+  filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.6));
+}
+
+@keyframes popTree {
+  from {
+    transform: scale(0) rotate(-15deg);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1) rotate(0);
+    opacity: 1;
+  }
+}
+
+.forest-empty-msg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  color: var(--text-dim);
+  font-size: var(--font-size-sm);
+  font-style: italic;
+  z-index: 1;
+}
+
+.offsetting-actions {
+  display: flex;
+  gap: 1rem;
+}
+
+/* Badges Showcase */
+.badges-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 1rem;
+}
+
+.badge-item-card {
+  background: rgba(255, 255, 255, 0.01);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 1.25rem 0.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.5rem;
+  opacity: 0.4;
+  transition: var(--transition-bounce);
+}
+
+.badge-item-card.unlocked {
+  opacity: 1;
+  background: rgba(16, 185, 129, 0.02);
+  border-color: rgba(16, 185, 129, 0.15);
+}
+
+.badge-icon-box {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-color);
+  transition: var(--transition-smooth);
+}
+
+.badge-item-card.unlocked .badge-icon-box {
+  background: rgba(16, 185, 129, 0.1);
+  border-color: rgba(16, 185, 129, 0.3);
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.1);
+}
+
+.badge-icon-box svg {
+  width: 22px;
+  height: 22px;
+  stroke: var(--text-muted);
+  stroke-width: 2;
+  fill: none;
+}
+
+.badge-item-card.unlocked .badge-icon-box svg {
+  stroke: var(--primary-color-light);
+  filter: drop-shadow(0 0 4px rgba(16, 185, 129, 0.4));
+}
+
+.badge-label-title {
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.badge-item-card.unlocked .badge-label-title {
+  color: var(--text-main);
+}
+
+.badge-description {
+  font-size: 10px;
+  color: var(--text-dim);
+  max-width: 90px;
+}
+
+@media (max-width: 768px) {
+  .habit-section-layout {
+    grid-template-columns: 1fr;
+  }
+  .profile-stats-grid {
+    grid-template-columns: 1fr;
+  }
+}

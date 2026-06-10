@@ -1,0 +1,206 @@
+.wizard-layout {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 2rem;
+  max-width: 1100px;
+  width: 100%;
+  margin: auto;
+  align-items: stretch;
+}
+
+.wizard-card {
+  min-height: 520px;
+  display: flex;
+  flex-direction: column;
+}
+
+.wizard-header {
+  margin-bottom: 2rem;
+}
+
+.wizard-steps-indicator {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.wizard-step-dot {
+  flex: 1;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-full);
+  transition: var(--transition-smooth);
+}
+
+.wizard-step-dot.active {
+  background: var(--primary-color);
+  box-shadow: 0 0 8px var(--primary-color);
+}
+
+.wizard-step-dot.completed {
+  background: var(--accent-color);
+}
+
+.wizard-steps-container {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+.wizard-step-content {
+  display: none;
+  flex-direction: column;
+  gap: 1.5rem;
+  opacity: 0;
+  transform: translateX(20px);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.wizard-step-content.active {
+  display: flex;
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.wizard-footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border-color);
+}
+
+/* Wizard Sidebar Indicator */
+.wizard-sidebar {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.04) 0%, rgba(0, 122, 255, 0.04) 100%);
+  border: 1px dashed rgba(16, 185, 129, 0.25);
+  border-radius: var(--radius-lg);
+  padding: 2.5rem 2rem;
+  text-align: center;
+  position: relative;
+}
+
+.wizard-sidebar::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(circle at center, rgba(16, 185, 129, 0.08) 0%, transparent 70%);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.wizard-sidebar-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.live-gauge-container {
+  width: 180px;
+  height: 180px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 2rem;
+}
+
+.live-gauge-svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.live-gauge-bg {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.05);
+  stroke-width: 12;
+}
+
+.live-gauge-fill {
+  fill: none;
+  stroke: url(#gauge-gradient);
+  stroke-width: 12;
+  stroke-linecap: round;
+  stroke-dasharray: 502; /* 2 * PI * r (r = 80) */
+  stroke-dashoffset: 502;
+  transition: stroke-dashoffset 0.4s ease;
+}
+
+.live-gauge-text {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.live-gauge-value {
+  font-size: var(--font-size-3xl);
+  font-weight: 800;
+  color: var(--text-main);
+  line-height: 1;
+}
+
+.live-gauge-unit {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-top: 0.25rem;
+}
+
+.live-gauge-label {
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+  margin-bottom: 0.5rem;
+  max-width: 200px;
+}
+
+.live-gauge-comparison {
+  margin-top: 1rem;
+  font-size: var(--font-size-sm);
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-color);
+  width: 100%;
+}
+
+.live-comparison-text {
+  font-weight: 600;
+}
+
+.live-comparison-text.better {
+  color: var(--primary-color-light);
+}
+
+.live-comparison-text.worse {
+  color: var(--color-danger);
+}
+
+@media (max-width: 850px) {
+  .wizard-layout {
+    grid-template-columns: 1fr;
+  }
+  
+  .wizard-sidebar {
+    padding: 1.5rem;
+  }
+  
+  .live-gauge-container {
+    width: 140px;
+    height: 140px;
+  }
+}

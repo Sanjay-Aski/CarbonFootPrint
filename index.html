@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EcoTrace — Personal Carbon Footprint Tracker</title>
+
+  <!-- SEO Meta Tags -->
+  <meta name="description"
+    content="Calculate, track, and offset your carbon footprint using EcoTrace's interactive calculators, gamified daily logs, and visual offsetting forest.">
+
+  <!-- CSS Stylesheets -->
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/wizard.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/planner.css">
+</head>
+
+<body>
+
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar">
+    <div class="logo-container">
+      <div class="logo-icon" id="logo-icon-svg">
+        <!-- Leaf Icon inserted via JS or inline -->
+        <svg viewBox="0 0 24 24">
+          <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 3.5 1 8a7.5 7.5 0 0 1-7.7 9.8l-1.3.2Z" />
+          <path d="M9 22v-6" />
+          <path d="M12 14c2-1 4-3 5-5" />
+        </svg>
+      </div>
+      <h1 class="logo-text">EcoTrace</h1>
+    </div>
+
+    <nav style="flex: 1;">
+      <ul class="nav-menu">
+        <li class="nav-item active">
+          <button data-view="dashboard" id="nav-btn-dashboard">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="7" height="9" rx="1" />
+              <rect x="14" y="3" width="7" height="5" rx="1" />
+              <rect x="14" y="12" width="7" height="9" rx="1" />
+              <rect x="3" y="16" width="7" height="5" rx="1" />
+            </svg>
+            <span>Dashboard</span>
+          </button>
+        </li>
+        <li class="nav-item">
+          <button data-view="planner" id="nav-btn-planner">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+              <path d="m9 16 2 2 4-4" />
+            </svg>
+            <span>Habit Planner</span>
+          </button>
+        </li>
+        <li class="nav-item">
+          <button data-view="offset" id="nav-btn-offset">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="m12 2 3 5H9l3-5Z" />
+              <path d="m12 7 4 6H8l4-6Z" />
+              <path d="m12 13 5 7H7l5-7Z" />
+              <path d="M12 20v2" />
+            </svg>
+            <span>Virtual Forest</span>
+          </button>
+        </li>
+        <li class="nav-item">
+          <button data-view="settings" id="nav-btn-settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3" />
+              <path
+                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+            </svg>
+            <span>Settings</span>
+          </button>
+        </li>
+      </ul>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="footer-avatar">EC</div>
+      <div class="footer-info">
+        <span class="footer-name">Eco Citizen</span>
+        <span class="footer-tag">LEVEL 1</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main App Content -->
+  <main class="main-content">
+    <div class="content-wrapper">
+
+      <!-- VIEW 1: Onboarding Wizard (Initial Setup) -->
+      <section id="wizard-view" class="view-section active">
+        <div class="wizard-layout">
+
+          <!-- Wizard Form Left Panel -->
+          <div class="glass-card wizard-card" id="wizard-form">
+            <div class="wizard-header">
+              <h2 style="margin-bottom: 0.5rem;">Calculate Your Footprint</h2>
+              <p>Answer a few questions to estimate your yearly carbon baseline emissions.</p>
+            </div>
+
+            <!-- Steps indicators -->
+            <div class="wizard-steps-indicator">
+              <div class="wizard-step-dot active"></div>
+              <div class="wizard-step-dot"></div>
+              <div class="wizard-step-dot"></div>
+              <div class="wizard-step-dot"></div>
+            </div>
+
+            <div class="wizard-steps-container">
+
+              <!-- STEP 1: Transport -->
+              <div class="wizard-step-content active" id="wizard-step-1">
+                <h3 style="color: var(--primary-color-light); margin-bottom: 1rem;">Transportation Habits</h3>
+
+
+                <div class="input-field-group">
+                  <label for="carType">Primary Vehicle Fuel Type</label>
+                  <select id="carType" class="input-textbox">
+                    <option value="petrol">Petrol (Standard Gasoline)</option>
+                    <option value="diesel">Diesel</option>
+                    <option value="hybrid">Hybrid</option>
+                    <option value="electric">Electric (EV)</option>
+                  </select>
+                </div>
+
+
+                <div class="slider-group">
+                  <div class="slider-header">
+                    <span class="slider-label">Car Commute Distance</span>
+                    <span class="slider-value-badge" id="carDistance-val">0 km/week</span>
+                  </div>
+                  <input type="range" id="carDistance" min="0" max="600" value="120" class="custom-range-slider">
+                </div>
+
+
+
+                <div class="slider-group">
+                  <div class="slider-header">
+                    <span class="slider-label">Public Transport (Bus/Train)</span>
+                    <span class="slider-value-badge" id="transitDistance-val">0 km/week</span>
+                  </div>
+                  <input type="range" id="transitDistance" min="0" max="400" value="40" class="custom-range-slider">
+                </div>
+
+                <div class="slider-group">
+                  <div class="slider-header">
+                    <span class="slider-label">Annual Flight Duration</span>
+                    <span class="slider-value-badge" id="flightHours-val">0 hours/year</span>
+                  </div>
+                  <input type="range" id="flightHours" min="0" max="80" value="8" class="custom-range-slider">
+                </div>
+              </div>
+
+              <!-- STEP 2: Energy -->
+              <div class="wizard-step-content" id="wizard-step-2">
+                <h3 style="color: var(--primary-color-light); margin-bottom: 1rem;">Home Energy Consumption</h3>
+
+                <div class="slider-group">
+                  <div class="slider-header">
+                    <span class="slider-label">Electricity Consumption</span>
+                    <span class="slider-value-badge" id="electricityKwh-val">0 kWh/month</span>
+                  </div>
+                  <input type="range" id="electricityKwh" min="50" max="1000" value="300" class="custom-range-slider">
+                </div>
+
+                <div class="input-field-group">
+                  <label for="electricityClean">Do you use green/renewable energy tariffs?</label>
+                  <select id="electricityClean" class="input-textbox">
+                    <option value="no">No, standard grid electricity</option>
+                    <option value="yes">Yes, certified renewable tariff/home solar</option>
+                  </select>
+                </div>
+
+                <div class="slider-group">
+                  <div class="slider-header">
+                    <span class="slider-label">Heating Oil / LPG Consumption</span>
+                    <span class="slider-value-badge" id="heatingFuel-val">0 Liters/month</span>
+                  </div>
+                  <input type="range" id="heatingFuel" min="0" max="250" value="0" class="custom-range-slider">
+                </div>
+
+
+                <div class="input-field-group">
+                  <label for="heatingType">Primary Heating Source</label>
+                  <select id="heatingType" class="input-textbox">
+                    <option value="gas">Natural Gas / Heat Pump</option>
+                    <option value="oil">Heating Oil / LPG</option>
+                  </select>
+                </div>
+              </div>
+
+
+
+
+              <!-- STEP 3: Diet -->
+              <div class="wizard-step-content" id="wizard-step-3">
+                <h3 style="color: var(--primary-color-light); margin-bottom: 1rem;">Dietary Choices</h3>
+                <p style="margin-bottom: 1rem; font-size: var(--font-size-sm);">Food production represents up to a third
+                  of global greenhouse gas emissions. Choose the profile that matches your eating habits:</p>
+
+                <input type="hidden" id="dietType" value="average">
+
+                <div class="options-grid">
+                  <div class="option-card" data-diet="meatLover">
+                    <svg viewBox="0 0 24 24">
+                      <path d="M12 2v20" />
+                      <path d="M5 5.5A3.5 3.5 0 0 1 8.5 2H12v7H8.5A3.5 3.5 0 0 1 5 5.5Z" />
+                    </svg>
+                    <span>Meat Lover</span>
+                    <p style="font-size: 10px; color: var(--text-dim);">Meat in most meals</p>
+                  </div>
+                  <div class="option-card selected" data-diet="average">
+                    <svg viewBox="0 0 24 24">
+                      <path d="M12 2v20" />
+                      <path d="M5 5.5A3.5 3.5 0 0 1 8.5 2H12v7H8.5A3.5 3.5 0 0 1 5 5.5Z" />
+                      <path d="M12 9h3.5A3.5 3.5 0 0 1 19 12.5v3a3.5 3.5 0 0 1-3.5 3.5H12v-7Z" />
+                    </svg>
+                    <span>Average Diet</span>
+                    <p style="font-size: 10px; color: var(--text-dim);">Moderate meat consumption</p>
+                  </div>
+                  <div class="option-card" data-diet="vegetarian">
+                    <svg viewBox="0 0 24 24">
+                      <path
+                        d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 3.5 1 8a7.5 7.5 0 0 1-7.7 9.8l-1.3.2Z" />
+                    </svg>
+                    <span>Vegetarian</span>
+                    <p style="font-size: 10px; color: var(--text-dim);">No meat, includes dairy</p>
+                  </div>
+                  <div class="option-card" data-diet="vegan">
+                    <svg viewBox="0 0 24 24">
+                      <path d="m12 2 3 5H9l3-5Z" />
+                      <path d="m12 7 4 6H8l4-6Z" />
+                    </svg>
+                    <span>Vegan</span>
+                    <p style="font-size: 10px; color: var(--text-dim);">Purely plant-based</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- STEP 4: Consumption & Waste -->
+              <div class="wizard-step-content" id="wizard-step-4">
+                <h3 style="color: var(--primary-color-light); margin-bottom: 1rem;">Consumption & Recycling</h3>
+                <p style="margin-bottom: 1rem; font-size: var(--font-size-sm);">Your buying frequency and waste
+                  recycling habits determine manufacturing and landfill carbon weights:</p>
+
+                <input type="hidden" id="recycleRate" value="average">
+
+                <div class="options-grid">
+                  <div class="option-card" data-recycle="high">
+                    <svg viewBox="0 0 24 24">
+                      <rect x="3" y="3" width="7" height="9" rx="1" />
+                    </svg>
+                    <span>High Waste</span>
+                    <p style="font-size: 10px; color: var(--text-dim);">Rarely recycle, frequent purchases</p>
+                  </div>
+                  <div class="option-card selected" data-recycle="average">
+                    <svg viewBox="0 0 24 24">
+                      <path d="M7 11H2V6" />
+                      <path d="M2.18 10.5A9.5 9.5 0 0 1 12 3a9.43 9.43 0 0 1 7.78 4" />
+                    </svg>
+                    <span>Average Waste</span>
+                    <p style="font-size: 10px; color: var(--text-dim);">Moderate recycling efforts</p>
+                  </div>
+                  <div class="option-card" data-recycle="low">
+                    <svg viewBox="0 0 24 24">
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                    <span>Low Waste</span>
+                    <p style="font-size: 10px; color: var(--text-dim);">Active recycler, minimalist lifestyle</p>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Wizard footer navigation buttons -->
+            <div class="wizard-footer">
+              <button class="btn btn-secondary" id="wizard-prev-btn">Back</button>
+              <button class="btn btn-primary" id="wizard-next-btn" style="margin-left: auto;">Next Step</button>
+            </div>
+          </div>
+
+          <!-- Wizard Sidebar Live Score Indicator -->
+          <div class="wizard-sidebar">
+            <div class="wizard-sidebar-content">
+              <span class="live-gauge-label">Live Calculation Estimate</span>
+
+              <!-- Circular gauge display -->
+              <div class="live-gauge-container">
+                <svg class="live-gauge-svg">
+                  <defs>
+                    <linearGradient id="gauge-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#10b981" />
+                      <stop offset="100%" stop-color="#34d399" />
+                    </linearGradient>
+                  </defs>
+                  <!-- Background circle -->
+                  <circle class="live-gauge-bg" cx="90" cy="90" r="80"></circle>
+                  <!-- Active progress circle -->
+                  <circle class="live-gauge-fill" id="wizard-gauge-fill-arc" cx="90" cy="90" r="80"></circle>
+                </svg>
+                <div class="live-gauge-text">
+                  <span class="live-gauge-value" id="wizard-live-value">0.0</span>
+                  <span class="live-gauge-unit">tonnes / yr</span>
+                </div>
+              </div>
+
+              <div class="live-gauge-comparison" id="wizard-comparison-text">
+                Calculating comparison...
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- VIEW 2: Dashboard Overview -->
+      <section id="dashboard-view" class="view-section">
+        <div class="dash-card-header" style="margin-bottom: 0.5rem;">
+          <div>
+            <h2>My Carbon Footprint</h2>
+            <p>Annual emissions overview, simulation, and category metrics.</p>
+          </div>
+          <span class="badge badge-success" style="font-size: var(--font-size-sm);">Active Tracker</span>
+        </div>
+
+        <div class="dashboard-grid">
+
+          <!-- Large Column: Left Stats and Simulator -->
+          <div class="col-8" style="display: flex; flex-direction: column; gap: 1.5rem;">
+
+            <!-- Gauge & Description Row -->
+            <div class="glass-card primary-border-glow"
+              style="display: flex; gap: 2rem; align-items: center; flex-wrap: wrap;">
+              <div class="metric-circle-container">
+                <svg class="live-gauge-svg" style="width: 140px; height: 140px;">
+                  <circle class="live-gauge-bg" cx="70" cy="70" r="60" style="stroke-width: 10;"></circle>
+                  <circle class="live-gauge-fill" id="dash-gauge-fill-arc" cx="70" cy="70" r="60"
+                    style="stroke-width: 10; stroke-dasharray: 377; stroke-dashoffset: 377;"></circle>
+                </svg>
+                <div class="live-gauge-text">
+                  <span class="metric-circle-value" id="dash-total-tonnes">0.0</span>
+                  <span class="metric-circle-unit">t CO₂/yr</span>
+                </div>
+              </div>
+
+              <div class="metric-details">
+                <span class="metric-grade" id="dash-grade-title">Analyzing...</span>
+                <p class="metric-desc" id="dash-grade-description">Evaluating emissions variables. Set challenges to
+                  reduce this.</p>
+              </div>
+            </div>
+
+            <!-- Category Progress Bars -->
+            <div class="glass-card">
+              <div class="dash-card-header">
+                <h3 class="dash-card-title">
+                  <!-- Leaf icon -->
+                  <svg viewBox="0 0 24 24">
+                    <path
+                      d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 3.5 1 8a7.5 7.5 0 0 1-7.7 9.8l-1.3.2Z" />
+                  </svg>
+                  Emissions by Category
+                </h3>
+              </div>
+              <div class="category-list">
+
+                <!-- Category: Transport -->
+                <div class="category-item">
+                  <div class="category-info">
+                    <div class="category-name-wrapper">
+                      <svg class="category-icon" viewBox="0 0 24 24">
+                        <rect x="1" y="3" width="15" height="13" rx="2" ry="2" transform="rotate(90 8.5 9.5)" />
+                        <path d="M19 8h2a2 2 0 0 1 2 2v2" />
+                      </svg>
+                      <span>Transportation</span>
+                    </div>
+                    <span class="category-value" id="dash-val-transport">0 t</span>
+                  </div>
+                  <div class="category-bar-bg">
+                    <div class="category-bar-fill bar-transport" id="dash-bar-transport"></div>
+                  </div>
+                </div>
+
+                <!-- Category: Energy -->
+                <div class="category-item">
+                  <div class="category-info">
+                    <div class="category-name-wrapper">
+                      <svg class="category-icon" viewBox="0 0 24 24">
+                        <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z" />
+                      </svg>
+                      <span>Home Energy</span>
+                    </div>
+                    <span class="category-value" id="dash-val-energy">0 t</span>
+                  </div>
+                  <div class="category-bar-bg">
+                    <div class="category-bar-fill bar-energy" id="dash-bar-energy"></div>
+                  </div>
+                </div>
+
+                <!-- Category: Food -->
+                <div class="category-item">
+                  <div class="category-info">
+                    <div class="category-name-wrapper">
+                      <svg class="category-icon" viewBox="0 0 24 24">
+                        <path d="M12 2v20" />
+                        <path d="M5 5.5A3.5 3.5 0 0 1 8.5 2H12v7H8.5A3.5 3.5 0 0 1 5 5.5Z" />
+                      </svg>
+                      <span>Dietary Food</span>
+                    </div>
+                    <span class="category-value" id="dash-val-food">0 t</span>
+                  </div>
+                  <div class="category-bar-bg">
+                    <div class="category-bar-fill bar-food" id="dash-bar-food"></div>
+                  </div>
+                </div>
+
+                <!-- Category: Waste -->
+                <div class="category-item">
+                  <div class="category-info">
+                    <div class="category-name-wrapper">
+                      <svg class="category-icon" viewBox="0 0 24 24">
+                        <path d="M7 11H2V6" />
+                        <path d="M2.18 10.5A9.5 9.5 0 0 1 12 3a9.43 9.43 0 0 1 7.78 4" />
+                      </svg>
+                      <span>Waste & Buying</span>
+                    </div>
+                    <span class="category-value" id="dash-val-waste">0 t</span>
+                  </div>
+                  <div class="category-bar-bg">
+                    <div class="category-bar-fill bar-waste" id="dash-bar-waste"></div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Reduction Simulator -->
+            <div class="glass-card secondary-border-glow">
+              <div class="dash-card-header">
+                <h3 class="dash-card-title">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <circle cx="12" cy="12" r="3" />
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82" />
+                  </svg>
+                  Carbon Mitigation Simulator
+                </h3>
+                <span class="sim-impact-badge" id="sim-impact-reduction">-0.00 t CO₂e Target Savings</span>
+              </div>
+
+              <div class="simulator-panel">
+                <!-- Sim 1: Commute Cutback -->
+                <div class="sim-slider-row">
+                  <div class="sim-slider-info">
+                    <span>Reduce Car Commuting Distance</span>
+                    <span id="sim-car-val">0%</span>
+                  </div>
+                  <input type="range" id="sim-car-slider" min="0" max="100" value="0" class="custom-range-slider">
+                </div>
+
+                <!-- Toggle/Buttons row -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 0.5rem;">
+                  <button class="option-card" id="sim-solar-toggle"
+                    style="padding: 1rem; flex-direction: row; justify-content: flex-start; text-align: left;">
+                    <svg viewBox="0 0 24 24" style="width: 24px; height: 24px;">
+                      <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z" />
+                    </svg>
+                    <div style="display:flex; flex-direction:column; margin-left: 0.5rem;">
+                      <span style="font-weight:700; font-size:12px; color:var(--text-main);">Solar PV Energy</span>
+                      <span style="font-size:10px; color:var(--text-muted);">Disabled</span>
+                    </div>
+                  </button>
+
+                  <button class="option-card" id="sim-waste-toggle"
+                    style="padding: 1rem; flex-direction: row; justify-content: flex-start; text-align: left;">
+                    <svg viewBox="0 0 24 24" style="width: 24px; height: 24px;">
+                      <path d="M7 11H2V6" />
+                      <path d="M2.18 10.5A9.5 9.5 0 0 1 12 3a9.43 9.43 0 0 1 7.78 4" />
+                    </svg>
+                    <div style="display:flex; flex-direction:column; margin-left: 0.5rem;">
+                      <span style="font-weight:700; font-size:12px; color:var(--text-main);">Minimalist Waste</span>
+                      <span style="font-size:10px; color:var(--text-muted);">Standard Plan</span>
+                    </div>
+                  </button>
+                </div>
+
+                <div class="input-field-group" style="margin-bottom: 0;">
+                  <label for="sim-diet-select">Simulate Dietary Shift</label>
+                  <select id="sim-diet-select" class="input-textbox">
+                    <option value="no_change">No Diet Shift (Current Plan)</option>
+                    <option value="meatLover">Shift to High Meat Diet</option>
+                    <option value="average">Shift to Average/Mixed Diet</option>
+                    <option value="vegetarian">Shift to Vegetarian Diet</option>
+                    <option value="vegan">Shift to Vegan Diet (100% Plant-Based)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Small Column: Right breakdown charts -->
+          <div class="col-4" style="display: flex; flex-direction: column; gap: 1.5rem;">
+
+            <!-- Category Donut representation -->
+            <div class="glass-card">
+              <div class="dash-card-header">
+                <h3 class="dash-card-title">Breakdown Donut</h3>
+              </div>
+              <div id="dash-donut-container" class="donut-chart-container">
+                <!-- Donut svg added dynamically -->
+              </div>
+            </div>
+
+            <!-- Comparison Bar charts -->
+            <div class="glass-card">
+              <div class="dash-card-header" style="margin-bottom: 0.5rem;">
+                <h3 class="dash-card-title">Goal Milestones</h3>
+              </div>
+              <p style="font-size:11px;">Comparing your baseline footprint against your current state and simulator
+                target.</p>
+
+              <div class="bar-chart-container">
+                <div class="chart-bar-group">
+                  <div class="chart-bars">
+                    <div class="chart-bar-col baseline" data-val="0.0t"></div>
+                  </div>
+                  <span class="chart-bar-label">Baseline</span>
+                </div>
+                <div class="chart-bar-group">
+                  <div class="chart-bars">
+                    <div class="chart-bar-col current" data-val="0.0t"></div>
+                  </div>
+                  <span class="chart-bar-label">Current</span>
+                </div>
+                <div class="chart-bar-group">
+                  <div class="chart-bars">
+                    <div class="chart-bar-col target" data-val="0.0t"></div>
+                  </div>
+                  <span class="chart-bar-label">Sim Target</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </section>
+
+      <!-- VIEW 3: Gamified Habit Planner -->
+      <section id="planner-view" class="view-section">
+        <div class="dash-card-header">
+          <div>
+            <h2>Daily Eco Habit Planner</h2>
+            <p>Complete challenges, log ecological actions, and unlock profile rewards.</p>
+          </div>
+          <span class="badge badge-success">Gamification Center</span>
+        </div>
+
+        <!-- Profile gamification stats layout -->
+        <div class="profile-stats-grid">
+          <div class="stat-box">
+            <span class="stat-box-label">Level & Progress</span>
+            <span class="stat-box-val">
+              <svg viewBox="0 0 24 24">
+                <path d="M12 2a6 6 0 0 1 6 6v2c0 2.2-1.8 4-4 4h-4a4 4 0 0 1-4-4V8a6 6 0 0 1 6-6Z" />
+              </svg>
+              Level <span id="planner-level-val">1</span>
+            </span>
+            <div class="progress-container">
+              <div class="progress-bar" id="planner-level-progress"></div>
+            </div>
+          </div>
+          <div class="stat-box">
+            <span class="stat-box-label">Current Eco Points</span>
+            <span class="stat-box-val" id="planner-xp-val" style="color: var(--primary-color-light);">
+              0 XP
+            </span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-box-label">Action Streak</span>
+            <span class="stat-box-val" id="planner-streak-val">
+              <!-- Streak icon -->
+              <svg viewBox="0 0 24 24">
+                <path
+                  d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
+              </svg>
+              0 Days
+            </span>
+          </div>
+        </div>
+
+        <div class="habit-section-layout">
+          <!-- Left Column: Habit task list -->
+          <div class="glass-card">
+            <div class="dash-card-header">
+              <h3 class="dash-card-title">Available Actions Today</h3>
+            </div>
+            <div class="habit-list-container" id="planner-habit-list">
+              <!-- Habit list loaded via JS -->
+            </div>
+          </div>
+
+          <!-- Right Column: Logged history & Badges -->
+          <div style="display:flex; flex-direction:column; gap: 1.5rem;">
+
+            <div class="glass-card">
+              <div class="dash-card-header">
+                <h3 class="dash-card-title">Recent Activity</h3>
+              </div>
+              <div class="logged-history-container" id="planner-history-list">
+                <!-- Logged activity entries dynamically created -->
+              </div>
+            </div>
+
+            <div class="glass-card">
+              <div class="dash-card-header">
+                <h3 class="dash-card-title">Unlocked Badges</h3>
+              </div>
+              <div class="badges-container" id="planner-badges-showcase">
+                <!-- Badges dynamically populated -->
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: Virtual Forest (Offsetting) -->
+      <section id="offset-view" class="view-section">
+        <div class="dash-card-header">
+          <div>
+            <h2>Virtual Forest Offsetting</h2>
+            <p>Exchange eco points (XP) to plant virtual trees and balance your net carbon footprint.</p>
+          </div>
+          <span class="badge badge-success">Eco Offsetting</span>
+        </div>
+
+        <div class="offsetting-status-panel">
+          <!-- Offset stats cards -->
+          <div class="profile-stats-grid">
+            <div class="stat-box">
+              <span class="stat-box-label">Planted Trees</span>
+              <span class="stat-box-val" id="offset-trees-count">0 Trees</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-box-label">Total Offset Capacity</span>
+              <span class="stat-box-val" id="offset-capacity-val" style="color: var(--primary-color-light);">
+                0.00 t CO₂ / yr
+              </span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-box-label">Remaining Net Footprint</span>
+              <span class="stat-box-val" id="offset-net-val">
+                0.00 t CO₂ / yr
+              </span>
+            </div>
+          </div>
+
+          <!-- Forest visualization canvas area -->
+          <div class="forest-area-card">
+            <div class="forest-header">
+              <span class="forest-title">Your Growing Virtual Forest</span>
+              <span id="offset-recommendation" style="font-size: var(--font-size-xs); font-weight: 600;">Calculating
+                needs...</span>
+            </div>
+            <div class="forest-grid" id="offset-forest-grid">
+              <!-- SVG trees rendered dynamically -->
+            </div>
+          </div>
+
+          <div class="offsetting-actions">
+            <button class="btn btn-primary" id="offset-plant-btn" style="flex:1;">
+              Plant Virtual Tree
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: Settings and Information -->
+      <section id="settings-view" class="view-section">
+        <div class="dash-card-header">
+          <div>
+            <h2>Settings & Information</h2>
+            <p>Manage your data profile, reset stats, and details regarding our calculations.</p>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap: 1.5rem;">
+
+          <div class="glass-card">
+            <h3 style="margin-bottom:1rem; color: var(--color-danger);">Reset Application Data</h3>
+            <p style="margin-bottom:1.5rem;">Clears all your inputted calculator profiles, saved habits logs, XP
+              progress, level status, and your virtual forest trees. This action is immediate and cannot be restored.
+            </p>
+            <button class="btn" id="settings-reset-btn"
+              style="background: rgba(239, 68, 68, 0.15); color: var(--color-danger); border: 1px solid rgba(239, 68, 68, 0.3);">
+              Reset All Profile Data
+            </button>
+          </div>
+
+          <div class="glass-card">
+            <h3 style="margin-bottom:1rem; color: var(--primary-color-light);">About the Math & Assumptions</h3>
+            <p style="margin-bottom:1rem; font-size:var(--font-size-sm);">EcoTrace utilizes carbon emission factors
+              derived from the following trusted environmental bodies:</p>
+            <ul
+              style="margin-left: 1.5rem; margin-bottom: 1.5rem; display: flex; flex-direction: column; gap: 0.5rem; color: var(--text-muted); font-size:var(--font-size-sm);">
+              <li><strong>EPA (US Environmental Protection Agency):</strong> Used for average grid electricity
+                coefficients (0.38 kg CO2e per kWh) and heating gas weights.</li>
+              <li><strong>DEFRA (UK Department for Environment, Food & Rural Affairs):</strong> Utilized for travel
+                metrics (Petrol car emissions at 0.17 kg/km, public rail/bus transit at 0.04 kg/km).</li>
+              <li><strong>IPCC Reports & Dietary Studies:</strong> Food lifecycle averages based on agricultural reports
+                (Meat-heavy diet is rated at 2.5 tonnes CO2e annually, vegan diet at 0.75 tonnes CO2e).</li>
+              <li><strong>Virtual Trees Offset Rates:</strong> A single healthy grown hardwood tree absorbs
+                approximately 22 kg (48 lbs) of carbon dioxide per year. Virtual tree planting simulates the equivalent
+                forestry expansion.</li>
+            </ul>
+            <p style="font-size:12px; font-style:italic;">Disclaimer: This application is for educational purposes to
+              encourage daily green choices. True individual emissions vary based on regional grids and exact
+              airline/vehicle efficiency models.</p>
+          </div>
+
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- JS Scripts loaded in proper dependency order -->
+  <script src="js/icons.js"></script>
+  <script src="js/stateManager.js"></script>
+  <script src="js/calculator.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/planner.js"></script>
+  <script src="js/app.js"></script>
+</body>
+
+</html>
