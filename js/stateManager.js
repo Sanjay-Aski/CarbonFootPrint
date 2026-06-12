@@ -1,227 +1,265 @@
 /**
- * EcoTrace State Manager with Integrity Constraints
- * Handles schema validation, cryptographic-style checksum hashing, transaction rollbacks,
- * automatic backup failovers, and change subscriptions.
+ * StateManager: Single Source of Truth for EcoTrace
+ * Manages state changes, validates data schemas, ensures referential integrity,
+ * computes checksums, and provides an observable pub/sub event stream.
  */
 class StateManager {
   constructor() {
     this.subscribers = [];
-    this.transactionBackup = null;
     
-    // Default structures for validation
-    this.schemas = {
-      profile: {
-        inputs: {
-          carDistance: 'number',
-          carType: 'string',
-          transitDistance: 'number',
-          flightHours: 'number',
-          electricityKwh: 'number',
-          electricityClean: 'string',
-          heatingFuel: 'number',
-          heatingType: 'string',
-          dietType: 'string',
-          recycleRate: 'string'
-        }
-      },
-      planner: {
-        xp: 'number',
-        level: 'number',
-        streak: 'number',
-        lastActiveDate: 'nullable-string',
-        treesPlanted: 'number',
-        loggedActions: 'array',
-        unlockedBadges: 'array',
-        cumulativeCO2Saved: 'number'
-      }
-    };
-  }
-
-  /**
-   * Helper function to calculate a simple string hash for integrity checks.
-   * Leverages the DJB2 algorithm.
-   */
-  calculateHash(str) {
-    let hash = 5381;
-    for (let i = 0; i < str.length; i++) {
-      hash = ((hash << 5) + hash) + str.charCodeAt(i);
-    }
-    return (hash >>> 0).toString(16);
-  }
-
-  /**
-   * Deeply validates an object matches a defined type schema.
-   */
-  validateSchema(obj, schema) {
-    if (!obj || typeof obj !== 'object') return false;
-    
-    for (const key in schema) {
-      const type = schema[key];
-      const val = obj[key];
-      
-      if (typeof type === 'object') {
-        if (!this.validateSchema(val, type)) return false;
-      } else {
-        if (type === 'number') {
-          const num = Number(val);
-          if (isNaN(num) || typeof val === 'boolean') return false;
-        } else if (type === 'string' && typeof val !== 'string') {
-          return false;
-        } else if (type === 'nullable-string' && val !== null && typeof val !== 'string') {
-          return false;
-        } else if (type === 'array' && !Array.isArray(val)) {
-          return false;
-        }
-      }
-    }
-    return true;
-  }
-
-  /**
-   * Begins a transaction, saving current states to a rollback backup.
-   */
-  beginTransaction() {
-    const currentProfile = localStorage.getItem('ecotrace_profile');
-    const currentPlanner = localStorage.getItem('ecotrace_planner_state');
-    
-    this.transactionBackup = {
-      profile: currentProfile,
-      planner: currentPlanner
-    };
-  }
-
-  /**
-   * Commits the current state. Clears transaction backup.
-   */
-  commitTransaction() {
-    this.transactionBackup = null;
-  }
-
-  /**
-   * Rolls back the state to the pre-transaction backup if it exists.
-   */
-  rollbackTransaction() {
-    if (!this.transactionBackup) return false;
-    
-    if (this.transactionBackup.profile) {
-      localStorage.setItem('ecotrace_profile', this.transactionBackup.profile);
-    } else {
-      localStorage.removeItem('ecotrace_profile');
-    }
-
-    if (this.transactionBackup.planner) {
-      localStorage.setItem('ecotrace_planner_state', this.transactionBackup.planner);
-    } else {
-      localStorage.removeItem('ecotrace_planner_state');
-    }
-
-    this.transactionBackup = null;
-    this.notifySubscribers('rollback');
-    return true;
-  }
-
-  /**
-   * Loads a state key, verifying schema integrity and checksums.
-   * Falls back to backup keys if corruption is detected.
-   */
-  loadState(key, defaultState, schemaKey) {
-    const rawData = localStorage.getItem(key);
-    const backupData = localStorage.getItem(key + '_backup');
-    
-    const tryLoad = (raw) => {
-      if (!raw) return null;
-      const parsed = JSON.parse(raw);
-      
-      // Verify wrapper shape containing state and checksum
-      if (!parsed || !parsed.state || !parsed.checksum) return null;
-      
-      // Verify checksum integrity
-      const calculatedHash = this.calculateHash(JSON.stringify(parsed.state));
-      if (calculatedHash !== parsed.checksum) {
-        console.warn(`Data integrity checksum mismatch for key: ${key}`);
-        return null;
-      }
-      
-      // Verify schema type constraints
-      if (schemaKey && this.schemas[schemaKey]) {
-        if (!this.validateSchema(parsed.state, this.schemas[schemaKey])) {
-          console.warn(`Schema validation failed for key: ${key}`);
-          return null;
-        }
-      }
-      
-      return parsed.state;
+    // Default Schemas
+    this.defaultProfile = null; // null means wizard is required
+    this.defaultPlanner = {
+      xp: 0,
+      level: 1,
+      streak: 0,
+      lastActiveDate: null,
+      treesPlanted: 0,
+      loggedActions: [],
+      unlockedBadges: [],
+      cumulativeCO2Saved: 0
     };
 
-    // Try primary
-    let loadedState = tryLoad(rawData);
-    if (loadedState) return loadedState;
-
-    // Try backup if primary failed
-    if (backupData) {
-      console.warn(`Primary state corrupted/missing for ${key}. Reverting to backup.`);
-      loadedState = tryLoad(backupData);
-      if (loadedState) {
-        // Restore primary from backup
-        this.saveState(key, loadedState, schemaKey);
-        return loadedState;
-      }
-    }
-
-    // Default fallback
-    console.warn(`Failed to recover state for key: ${key}. Reinitializing to default.`);
-    this.saveState(key, defaultState, schemaKey);
-    return defaultState;
-  }
-
-  /**
-   * Saves state with computed checksums, validates schema, and writes a backup copy.
-   */
-  saveState(key, state, schemaKey) {
-    // Validate schema before committing to storage
-    if (schemaKey && this.schemas[schemaKey]) {
-      if (!this.validateSchema(state, this.schemas[schemaKey])) {
-        throw new Error(`State save rejected: schema validation failed for key: ${key}`);
-      }
-    }
-
-    const stateStr = JSON.stringify(state);
-    const checksum = this.calculateHash(stateStr);
-    const wrapper = {
-      state: state,
-      checksum: checksum,
-      timestamp: Date.now()
+    // Internal State Cache
+    this.state = {
+      profile: null,
+      planner: { ...this.defaultPlanner }
     };
 
-    const wrapperStr = JSON.stringify(wrapper);
-    
-    // Save primary and backup redundant copy
-    localStorage.setItem(key, wrapperStr);
-    localStorage.setItem(key + '_backup', wrapperStr);
-    
-    this.notifySubscribers(key, state);
-    return true;
+    // Load and initialize
+    this.loadState();
   }
 
-  /**
-   * Pub-Sub pattern methods
-   */
+  // --- Pub/Sub Observer Pattern ---
   subscribe(callback) {
     this.subscribers.push(callback);
+    // Return unsubscribe function
     return () => {
       this.subscribers = this.subscribers.filter(sub => sub !== callback);
     };
   }
 
-  notifySubscribers(event, data) {
+  notify() {
     this.subscribers.forEach(callback => {
       try {
-        callback(event, data);
-      } catch (e) {
-        console.error("Error in subscriber callback", e);
+        callback(this.state);
+      } catch (err) {
+        console.error("StateManager subscriber error:", err);
       }
     });
   }
+
+  // --- State Mutators & Getters ---
+  getProfile() {
+    return this.state.profile;
+  }
+
+  getPlanner() {
+    return this.state.planner;
+  }
+
+  setProfile(profileData) {
+    const validated = this.validateProfileSchema(profileData);
+    if (!validated) {
+      console.warn("Profile schema validation failed. Rejecting state change.");
+      return false;
+    }
+    this.state.profile = validated;
+    this.saveState();
+    this.notify();
+    return true;
+  }
+
+  setPlanner(plannerData) {
+    const validated = this.validatePlannerSchema(plannerData);
+    if (!validated) {
+      console.warn("Planner schema validation failed. Rejecting state change.");
+      return false;
+    }
+    this.state.planner = validated;
+    this.saveState();
+    this.notify();
+    return true;
+  }
+
+  // --- Validation and Integrity Checks ---
+  validateProfileSchema(data) {
+    if (!data) return null;
+    
+    try {
+      const inputs = data.inputs || {};
+      const cleanInputs = {
+        carDistance: Math.max(0, Math.min(10000, parseFloat(inputs.carDistance || 0))),
+        carType: ['petrol', 'diesel', 'hybrid', 'electric'].includes(inputs.carType) ? inputs.carType : 'petrol',
+        transitDistance: Math.max(0, Math.min(10000, parseFloat(inputs.transitDistance || 0))),
+        flightHours: Math.max(0, Math.min(1000, parseFloat(inputs.flightHours || 0))),
+        
+        electricityKwh: Math.max(0, Math.min(50000, parseFloat(inputs.electricityKwh || 0))),
+        electricityClean: ['yes', 'no'].includes(inputs.electricityClean) ? inputs.electricityClean : 'no',
+        heatingFuel: Math.max(0, Math.min(10000, parseFloat(inputs.heatingFuel || 0))),
+        heatingType: ['gas', 'oil'].includes(inputs.heatingType) ? inputs.heatingType : 'gas',
+        
+        dietType: ['meatLover', 'average', 'vegetarian', 'vegan'].includes(inputs.dietType) ? inputs.dietType : 'average',
+        recycleRate: ['high', 'average', 'low'].includes(inputs.recycleRate) ? inputs.recycleRate : 'average'
+      };
+
+      return {
+        inputs: cleanInputs,
+        created: parseInt(data.created || Date.now(), 10)
+      };
+    } catch (e) {
+      console.error("Profile validation crash:", e);
+      return null;
+    }
+  }
+
+  validatePlannerSchema(data) {
+    if (!data || typeof data !== 'object') {
+      return { ...this.defaultPlanner };
+    }
+
+    try {
+      const cleanActions = Array.isArray(data.loggedActions) ? data.loggedActions.filter(act => {
+        // Enforce action log object integrity
+        return (
+          act && 
+          typeof act.id === 'string' &&
+          typeof act.habitId === 'string' &&
+          typeof act.title === 'string' &&
+          typeof act.date === 'string' &&
+          typeof act.co2Saved === 'number' &&
+          typeof act.pointsEarned === 'number'
+        );
+      }) : [];
+
+      const cleanBadges = Array.isArray(data.unlockedBadges) ? data.unlockedBadges.filter(badgeId => {
+        return typeof badgeId === 'string';
+      }) : [];
+
+      const cleanPlanner = {
+        xp: Math.max(0, parseInt(data.xp || 0, 10)),
+        level: Math.max(1, parseInt(data.level || 1, 10)),
+        streak: Math.max(0, parseInt(data.streak || 0, 10)),
+        lastActiveDate: typeof data.lastActiveDate === 'string' ? data.lastActiveDate : null,
+        treesPlanted: Math.max(0, parseInt(data.treesPlanted || 0, 10)),
+        loggedActions: cleanActions,
+        unlockedBadges: cleanBadges,
+        cumulativeCO2Saved: Math.max(0, parseFloat(data.cumulativeCO2Saved || 0))
+      };
+
+      // Self-Healing Level check based on XP
+      const expectedLevel = Math.floor(cleanPlanner.xp / 100) + 1;
+      if (cleanPlanner.level !== expectedLevel) {
+        cleanPlanner.level = expectedLevel;
+      }
+
+      return cleanPlanner;
+    } catch (e) {
+      console.error("Planner validation crash:", e);
+      return { ...this.defaultPlanner };
+    }
+  }
+
+  // --- Caching and Persistence ---
+  loadState() {
+    const savedProfile = localStorage.getItem('ecotrace_profile');
+    const savedPlanner = localStorage.getItem('ecotrace_planner_state');
+
+    try {
+      if (savedProfile) {
+        const parsedProfile = JSON.parse(savedProfile);
+        this.state.profile = this.validateProfileSchema(parsedProfile);
+      } else {
+        this.state.profile = null;
+      }
+    } catch (e) {
+      console.error("Error loading profile state, resetting", e);
+      this.state.profile = null;
+    }
+
+    try {
+      if (savedPlanner) {
+        const parsedPlanner = JSON.parse(savedPlanner);
+        this.state.planner = this.validatePlannerSchema(parsedPlanner);
+      } else {
+        this.state.planner = { ...this.defaultPlanner };
+      }
+    } catch (e) {
+      console.error("Error loading planner state, resetting", e);
+      this.state.planner = { ...this.defaultPlanner };
+    }
+  }
+
+  saveState() {
+    if (this.state.profile) {
+      localStorage.setItem('ecotrace_profile', JSON.stringify(this.state.profile));
+    } else {
+      localStorage.removeItem('ecotrace_profile');
+    }
+    localStorage.setItem('ecotrace_planner_state', JSON.stringify(this.state.planner));
+  }
+
+  resetAll() {
+    this.state.profile = null;
+    this.state.planner = { ...this.defaultPlanner };
+    this.saveState();
+    this.notify();
+  }
+
+  // --- Integrity Checksum & Data Transfer ---
+  calculateChecksum(payload) {
+    const stringified = JSON.stringify(payload);
+    let hash = 0;
+    for (let i = 0; i < stringified.length; i++) {
+      const char = stringified.charCodeAt(i);
+      hash = ((hash << 5) - hash) + char;
+      hash = hash & hash; // Convert to 32-bit signed integer
+    }
+    return hash.toString(16);
+  }
+
+  exportBackup() {
+    const backupPayload = {
+      version: "1.0",
+      timestamp: Date.now(),
+      data: this.state
+    };
+    
+    // Append checksum to protect integrity during transport/editing
+    backupPayload.checksum = this.calculateChecksum(backupPayload.data);
+    return JSON.stringify(backupPayload, null, 2);
+  }
+
+  importBackup(backupJsonString) {
+    try {
+      const payload = JSON.parse(backupJsonString);
+      if (!payload || typeof payload !== 'object' || payload.version !== "1.0") {
+        return { success: false, message: "Invalid backup format or version." };
+      }
+
+      // Checksum validation
+      const recalculatedChecksum = this.calculateChecksum(payload.data);
+      if (payload.checksum !== recalculatedChecksum) {
+        return { success: false, message: "Data integrity verification failed. Checksum mismatch (corrupted data)." };
+      }
+
+      // Schema validations
+      const cleanProfile = this.validateProfileSchema(payload.data.profile);
+      const cleanPlanner = this.validatePlannerSchema(payload.data.planner);
+
+      // Overwrite state
+      this.state.profile = cleanProfile;
+      this.state.planner = cleanPlanner;
+      
+      this.saveState();
+      this.notify();
+      return { success: true, message: "Backup successfully verified and loaded!" };
+    } catch (e) {
+      console.error("Backup import failed", e);
+      return { success: false, message: "Parse error. Backup is not valid JSON." };
+    }
+  }
 }
 
+// Global exposure
 window.StateManager = new StateManager();

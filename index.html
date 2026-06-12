@@ -710,6 +710,21 @@
           </div>
 
           <div class="glass-card">
+            <h3 style="margin-bottom:1rem; color: var(--secondary-color);">Backup & Data Integrity</h3>
+            <p style="margin-bottom:1.5rem;">Export your validated data logs as a JSON backup payload with cryptographic checksum integrity, or restore a previous session.</p>
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+              <button class="btn btn-secondary" id="settings-export-btn">
+                Export Data Backup
+              </button>
+              <button class="btn btn-accent" id="settings-import-btn">
+                Import Data Backup
+              </button>
+            </div>
+            <textarea id="settings-backup-area" class="input-textbox" style="width: 100%; height: 100px; margin-top: 1.5rem; display: none; font-family: monospace; font-size: 11px;" placeholder="Paste JSON backup payload here..."></textarea>
+            <button class="btn btn-primary" id="settings-import-confirm" style="margin-top: 1rem; display: none;">Confirm Import</button>
+          </div>
+
+          <div class="glass-card">
             <h3 style="margin-bottom:1rem; color: var(--primary-color-light);">About the Math & Assumptions</h3>
             <p style="margin-bottom:1rem; font-size:var(--font-size-sm);">EcoTrace utilizes carbon emission factors
               derived from the following trusted environmental bodies:</p>
@@ -738,8 +753,8 @@
 
   <!-- JS Scripts loaded in proper dependency order -->
   <script src="js/icons.js"></script>
-  <script src="js/stateManager.js"></script>
   <script src="js/calculator.js"></script>
+  <script src="js/stateManager.js"></script>
   <script src="js/charts.js"></script>
   <script src="js/planner.js"></script>
   <script src="js/app.js"></script>

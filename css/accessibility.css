@@ -1,0 +1,158 @@
+/* =====================================================
+   ACCESSIBILITY STYLES — WCAG 2.1 AA Compliance
+   ===================================================== */
+
+/* 1. Skip Navigation Link (hidden until focused) */
+.skip-to-content {
+  position: absolute;
+  top: -100px;
+  left: 1rem;
+  z-index: 9999;
+  padding: 0.75rem 1.5rem;
+  background: var(--primary-color);
+  color: #000;
+  font-weight: 700;
+  font-size: var(--font-size-sm);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  transition: top 0.2s ease;
+}
+.skip-to-content:focus {
+  top: 1rem;
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+/* 2. Global Focus Indicator — visible, high contrast ring */
+*:focus-visible {
+  outline: 2.5px solid var(--primary-color-light) !important;
+  outline-offset: 3px !important;
+  border-radius: 4px;
+}
+
+/* 3. Remove outline only for mouse users (pointer-events) */
+*:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* 4. Higher contrast text fixes — muted text lifted to AA ratio */
+:root {
+  --text-dim: #8a9ab8;       /* was #64748b — lifted ~1.5 stops */
+  --text-muted: #a8b8cc;     /* was #94a3b8 — lifted for small text */
+}
+
+/* 5. Range Slider ARIA / keyboard accessibility */
+input[type="range"] {
+  cursor: pointer;
+}
+input[type="range"]:focus-visible {
+  outline: 2.5px solid var(--primary-color-light) !important;
+  outline-offset: 4px !important;
+}
+
+/* 6. Option cards as buttons - keyboard navigation */
+.option-card {
+  cursor: pointer;
+}
+.option-card:focus-visible {
+  outline: 2.5px solid var(--primary-color-light) !important;
+  outline-offset: 3px !important;
+}
+
+/* 7. Announce live region (screen readers) */
+#aria-live-region {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* 8. Ensure interactive elements meet 44x44px touch target */
+.nav-item button {
+  min-height: 44px;
+}
+.btn {
+  min-height: 44px;
+}
+.habit-log-btn {
+  min-height: 44px;
+  min-width: 60px;
+}
+.logged-delete-btn {
+  min-height: 44px;
+  min-width: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 9. Error state styling with icon color for color-blind users */
+.input-textbox[aria-invalid="true"],
+input[aria-invalid="true"] {
+  border-color: var(--color-danger) !important;
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25);
+}
+
+/* 10. Wizard step dot - add visible text labels for screen readers */
+.wizard-step-dot {
+  position: relative;
+}
+.wizard-step-dot .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* 11. Reduced motion — honor user preferences */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* 12. High contrast mode support */
+@media (forced-colors: active) {
+  .glass-card {
+    border: 1px solid ButtonText;
+  }
+  .btn-primary {
+    background: ButtonFace;
+    color: ButtonText;
+    border: 2px solid ButtonText;
+  }
+  .nav-item.active button {
+    outline: 2px solid Highlight;
+  }
+}
+
+/* 13. Toast notification accessible styling */
+.ecotrace-toast {
+  role: "status";
+}
+
+/* 14. Visible legend for grouped form fields */
+fieldset {
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 1rem;
+  margin: 0;
+}
+legend {
+  padding: 0 0.5rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
