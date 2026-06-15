@@ -47,13 +47,18 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
-    // Toggle active sidebar states
+    // Toggle active sidebar states + update aria-current
     const navItems = document.querySelectorAll('.nav-item');
     navItems.forEach(item => {
       item.classList.remove('active');
       const btn = item.querySelector('button');
-      if (btn && btn.getAttribute('data-view') === viewId) {
-        item.classList.add('active');
+      if (btn) {
+        if (btn.getAttribute('data-view') === viewId) {
+          item.classList.add('active');
+          btn.setAttribute('aria-current', 'page');
+        } else {
+          btn.removeAttribute('aria-current');
+        }
       }
     });
 
@@ -108,20 +113,41 @@ document.addEventListener('DOMContentLoaded', () => {
     const dietCards = document.querySelectorAll('.option-card[data-diet]');
     dietCards.forEach(card => {
       card.addEventListener('click', () => {
-        dietCards.forEach(c => c.classList.remove('selected'));
+        dietCards.forEach(c => {
+          c.classList.remove('selected');
+          c.setAttribute('aria-checked', 'false');
+        });
         card.classList.add('selected');
+        card.setAttribute('aria-checked', 'true');
         document.getElementById('dietType').value = card.getAttribute('data-diet');
         updateWizardLiveGauge();
+      });
+      // Keyboard: Space/Enter to select
+      card.addEventListener('keydown', (e) => {
+        if (e.key === ' ' || e.key === 'Enter') {
+          e.preventDefault();
+          card.click();
+        }
       });
     });
 
     const recycleCards = document.querySelectorAll('.option-card[data-recycle]');
     recycleCards.forEach(card => {
       card.addEventListener('click', () => {
-        recycleCards.forEach(c => c.classList.remove('selected'));
+        recycleCards.forEach(c => {
+          c.classList.remove('selected');
+          c.setAttribute('aria-checked', 'false');
+        });
         card.classList.add('selected');
+        card.setAttribute('aria-checked', 'true');
         document.getElementById('recycleRate').value = card.getAttribute('data-recycle');
         updateWizardLiveGauge();
+      });
+      card.addEventListener('keydown', (e) => {
+        if (e.key === ' ' || e.key === 'Enter') {
+          e.preventDefault();
+          card.click();
+        }
       });
     });
 
@@ -220,46 +246,20 @@ document.addEventListener('DOMContentLoaded', () => {
     const badge = document.getElementById(`${id}-val`);
     if (input && badge) {
       badge.textContent = `${input.value} ${unit}`;
+      // Update ARIA attributes for screen readers
+      input.setAttribute('aria-valuenow', input.value);
+      input.setAttribute('aria-valuetext', `${input.value} ${unit}`);
     }
   }
 
   function saveWizardData() {
     const data = getWizardFormData();
-    
-    // Normalize data types for schema validation
-    const normalizedInputs = {
-      carDistance: Number(data.carDistance),
-      carType: String(data.carType),
-      transitDistance: Number(data.transitDistance),
-      flightHours: Number(data.flightHours),
-      electricityKwh: Number(data.electricityKwh),
-      electricityClean: String(data.electricityClean),
-      heatingFuel: Number(data.heatingFuel),
-      heatingType: String(data.heatingType),
-      dietType: String(data.dietType),
-      recycleRate: String(data.recycleRate)
-    };
-
-    profile = {
-      inputs: normalizedInputs,
+    const newProfile = {
+      inputs: data,
       created: Date.now()
     };
 
-    window.StateManager.beginTransaction();
-    try {
-      window.StateManager.saveState('ecotrace_profile', profile, 'profile');
-      window.StateManager.commitTransaction();
-    } catch (e) {
-      window.StateManager.rollbackTransaction();
-      console.error("Failed to commit profile save transaction:", e);
-      showNotificationToast("Data validation error! Please check your inputs.", true);
-      return;
-    }
-
-    // Reveal sidebar navigation menu options
-    const sidebar = document.querySelector('.sidebar');
-    if (sidebar) sidebar.style.pointerEvents = 'auto';
-
+    window.StateManager.setProfile(newProfile);
     switchView('dashboard');
   }
 
@@ -634,28 +634,64 @@ document.addEventListener('DOMContentLoaded', () => {
     if (resetBtn) {
       resetBtn.addEventListener('click', () => {
         if (confirm("Are you sure you want to reset all profile data, habits progress, and virtual trees? This cannot be undone.")) {
-          // Clear all primary and backup keys
-          localStorage.removeItem('ecotrace_profile');
-          localStorage.removeItem('ecotrace_profile_backup');
-          localStorage.removeItem('ecotrace_planner_state');
-          localStorage.removeItem('ecotrace_planner_state_backup');
-
-          // Re-initialize state
-          profile = null;
-          window.EcoPlanner.state = {
-            xp: 0,
-            level: 1,
-            streak: 0,
-            lastActiveDate: null,
-            treesPlanted: 0,
-            loggedActions: [],
-            unlockedBadges: [],
-            cumulativeCO2Saved: 0
-          };
-          window.EcoPlanner.saveState();
-
-          // Force back to onboarding
+          window.StateManager.resetAll();
           location.reload();
+        }
+      });
+    }
+
+    // Test Runner
+    const runTestsBtn = document.getElementById('settings-run-tests-btn');
+    if (runTestsBtn) {
+      runTestsBtn.addEventListener('click', () => {
+        if (window.EcoTests) {
+          window.EcoTests.renderUI();
+        } else {
+          showNotificationToast('Test suite not loaded.', true);
+        }
+      });
+    }
+
+    // Data Backup / Restore Integration
+    const exportBtn = document.getElementById('settings-export-btn');
+    const importBtn = document.getElementById('settings-import-btn');
+    const backupArea = document.getElementById('settings-backup-area');
+    const importConfirm = document.getElementById('settings-import-confirm');
+
+    if (exportBtn && backupArea) {
+      exportBtn.addEventListener('click', () => {
+        const payload = window.StateManager.exportBackup();
+        backupArea.value = payload;
+        backupArea.style.display = 'block';
+        importConfirm.style.display = 'none';
+        backupArea.select();
+        showNotificationToast("Data backup copy ready in textarea.");
+      });
+    }
+
+    if (importBtn && backupArea && importConfirm) {
+      importBtn.addEventListener('click', () => {
+        backupArea.value = '';
+        backupArea.style.display = 'block';
+        backupArea.placeholder = 'Paste JSON backup payload here...';
+        importConfirm.style.display = 'block';
+      });
+
+      importConfirm.addEventListener('click', () => {
+        const text = backupArea.value.trim();
+        if (!text) {
+          showNotificationToast("Please paste a backup string first.", true);
+          return;
+        }
+
+        const res = window.StateManager.importBackup(text);
+        if (res.success) {
+          showNotificationToast(res.message);
+          backupArea.style.display = 'none';
+          importConfirm.style.display = 'none';
+          setTimeout(() => location.reload(), 1500);
+        } else {
+          showNotificationToast(res.message, true);
         }
       });
     }
@@ -666,8 +702,17 @@ document.addEventListener('DOMContentLoaded', () => {
     const oldToast = document.querySelector('.ecotrace-toast');
     if (oldToast) oldToast.remove();
 
+    // Announce to screen readers via ARIA live region
+    const liveRegion = document.getElementById('aria-live-region');
+    if (liveRegion) {
+      liveRegion.textContent = '';
+      setTimeout(() => { liveRegion.textContent = message; }, 50);
+    }
+
     const toast = document.createElement('div');
     toast.className = 'ecotrace-toast glass-card';
+    toast.setAttribute('role', isWarning ? 'alert' : 'status');
+    toast.setAttribute('aria-live', isWarning ? 'assertive' : 'polite');
     toast.style.position = 'fixed';
     toast.style.bottom = '20px';
     toast.style.right = '20px';
@@ -683,7 +728,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const icon = isWarning ? window.Icons.fire : window.Icons.leaf;
     toast.innerHTML = `
-      <div style="width: 20px; height: 20px; stroke: ${isWarning ? 'var(--color-danger)' : 'var(--primary-color)'}; stroke-width: 2; fill: none;">
+      <div style="width: 20px; height: 20px; stroke: ${isWarning ? 'var(--color-danger)' : 'var(--primary-color)'}; stroke-width: 2; fill: none;" aria-hidden="true">
         ${icon}
       </div>
       <span style="font-size: var(--font-size-sm); font-weight: 600; color: var(--text-main);">${message}</span>
@@ -704,18 +749,44 @@ document.addEventListener('DOMContentLoaded', () => {
     initDashboardSimulator();
     initSettingsTab();
 
-    // Check if profile exists using state manager validation
-    profile = window.StateManager.loadState('ecotrace_profile', null, 'profile');
-    if (profile) {
-      // Hide wizard sidebar disable controls
-      const sidebar = document.querySelector('.sidebar');
-      if (sidebar) sidebar.style.pointerEvents = 'auto';
+    // Subscribe to StateManager for reactive validation & rendering
+    window.StateManager.subscribe((state) => {
+      profile = state.profile;
 
+      // Update sidebar metadata
+      const levelLabel = document.querySelector('.sidebar-footer .footer-tag');
+      if (levelLabel) {
+        levelLabel.textContent = `LEVEL ${state.planner.level}`;
+      }
+
+      const sidebar = document.querySelector('.sidebar');
+      if (profile) {
+        if (sidebar) sidebar.style.pointerEvents = 'auto';
+
+        // Re-render only active layouts
+        const activeSection = document.querySelector('.view-section.active');
+        if (activeSection) {
+          const activeViewId = activeSection.id.replace('-view', '');
+          if (activeViewId === 'dashboard') {
+            updateDashboard();
+          } else if (activeViewId === 'planner') {
+            updatePlannerTab();
+          } else if (activeViewId === 'offset') {
+            updateOffsetTab();
+          }
+        }
+      } else {
+        if (sidebar) sidebar.style.pointerEvents = 'none';
+        switchView('wizard');
+      }
+    });
+
+    // Run initial trigger
+    const initialProfile = window.StateManager.getProfile();
+    if (initialProfile) {
+      profile = initialProfile;
       switchView('dashboard');
     } else {
-      // Force user to complete setup first
-      const sidebar = document.querySelector('.sidebar');
-      if (sidebar) sidebar.style.pointerEvents = 'none'; // Disable clicking until setup done
       switchView('wizard');
     }
   }

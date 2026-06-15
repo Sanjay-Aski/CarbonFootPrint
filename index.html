@@ -17,12 +17,19 @@
   <link rel="stylesheet" href="css/wizard.css">
   <link rel="stylesheet" href="css/dashboard.css">
   <link rel="stylesheet" href="css/planner.css">
+  <link rel="stylesheet" href="css/accessibility.css">
+  <meta name="theme-color" content="#080c14">
 </head>
 
 <body>
+  <!-- Skip to main content for keyboard/screen reader users -->
+  <a href="#main-content" class="skip-to-content">Skip to main content</a>
+
+  <!-- ARIA Live Region for dynamic announcements -->
+  <div id="aria-live-region" aria-live="polite" aria-atomic="true"></div>
 
   <!-- Sidebar Navigation -->
-  <aside class="sidebar">
+  <aside class="sidebar" aria-label="Application navigation">
     <div class="logo-container">
       <div class="logo-icon" id="logo-icon-svg">
         <!-- Leaf Icon inserted via JS or inline -->
@@ -35,11 +42,12 @@
       <h1 class="logo-text">EcoTrace</h1>
     </div>
 
-    <nav style="flex: 1;">
-      <ul class="nav-menu">
+    <nav style="flex: 1;" aria-label="Main navigation">
+      <ul class="nav-menu" role="list">
         <li class="nav-item active">
-          <button data-view="dashboard" id="nav-btn-dashboard">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <button data-view="dashboard" id="nav-btn-dashboard" aria-label="Dashboard" aria-current="page">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"
+              focusable="false">
               <rect x="3" y="3" width="7" height="9" rx="1" />
               <rect x="14" y="3" width="7" height="5" rx="1" />
               <rect x="14" y="12" width="7" height="9" rx="1" />
@@ -49,8 +57,9 @@
           </button>
         </li>
         <li class="nav-item">
-          <button data-view="planner" id="nav-btn-planner">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <button data-view="planner" id="nav-btn-planner" aria-label="Habit Planner">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"
+              focusable="false">
               <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
               <line x1="16" y1="2" x2="16" y2="6" />
               <line x1="8" y1="2" x2="8" y2="6" />
@@ -61,8 +70,9 @@
           </button>
         </li>
         <li class="nav-item">
-          <button data-view="offset" id="nav-btn-offset">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <button data-view="offset" id="nav-btn-offset" aria-label="Virtual Forest">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"
+              focusable="false">
               <path d="m12 2 3 5H9l3-5Z" />
               <path d="m12 7 4 6H8l4-6Z" />
               <path d="m12 13 5 7H7l5-7Z" />
@@ -72,8 +82,9 @@
           </button>
         </li>
         <li class="nav-item">
-          <button data-view="settings" id="nav-btn-settings">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <button data-view="settings" id="nav-btn-settings" aria-label="Settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"
+              focusable="false">
               <circle cx="12" cy="12" r="3" />
               <path
                 d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
@@ -94,83 +105,90 @@
   </aside>
 
   <!-- Main App Content -->
-  <main class="main-content">
+  <main class="main-content" id="main-content" tabindex="-1">
     <div class="content-wrapper">
 
       <!-- VIEW 1: Onboarding Wizard (Initial Setup) -->
-      <section id="wizard-view" class="view-section active">
+      <section id="wizard-view" class="view-section active" aria-labelledby="wizard-heading">
         <div class="wizard-layout">
 
           <!-- Wizard Form Left Panel -->
           <div class="glass-card wizard-card" id="wizard-form">
             <div class="wizard-header">
-              <h2 style="margin-bottom: 0.5rem;">Calculate Your Footprint</h2>
+              <h2 id="wizard-heading" style="margin-bottom: 0.5rem;">Calculate Your Footprint</h2>
               <p>Answer a few questions to estimate your yearly carbon baseline emissions.</p>
             </div>
 
             <!-- Steps indicators -->
-            <div class="wizard-steps-indicator">
-              <div class="wizard-step-dot active"></div>
-              <div class="wizard-step-dot"></div>
-              <div class="wizard-step-dot"></div>
-              <div class="wizard-step-dot"></div>
+            <div class="wizard-steps-indicator" role="list" aria-label="Setup progress">
+              <div class="wizard-step-dot active" role="listitem" aria-label="Step 1: Transportation (current)"></div>
+              <div class="wizard-step-dot" role="listitem" aria-label="Step 2: Energy"></div>
+              <div class="wizard-step-dot" role="listitem" aria-label="Step 3: Diet"></div>
+              <div class="wizard-step-dot" role="listitem" aria-label="Step 4: Waste"></div>
             </div>
 
             <div class="wizard-steps-container">
 
               <!-- STEP 1: Transport -->
-              <div class="wizard-step-content active" id="wizard-step-1">
-                <h3 style="color: var(--primary-color-light); margin-bottom: 1rem;">Transportation Habits</h3>
-
+              <div class="wizard-step-content active" id="wizard-step-1" role="group" aria-labelledby="step1-heading">
+                <h3 id="step1-heading" style="color: var(--primary-color-light); margin-bottom: 1rem;">Transportation
+                  Habits</h3>
 
                 <div class="input-field-group">
                   <label for="carType">Primary Vehicle Fuel Type</label>
-                  <select id="carType" class="input-textbox">
+                  <select id="carType" class="input-textbox" aria-describedby="carType-hint">
                     <option value="petrol">Petrol (Standard Gasoline)</option>
                     <option value="diesel">Diesel</option>
                     <option value="hybrid">Hybrid</option>
                     <option value="electric">Electric (EV)</option>
                   </select>
-                </div>
-
-
-                <div class="slider-group">
-                  <div class="slider-header">
-                    <span class="slider-label">Car Commute Distance</span>
-                    <span class="slider-value-badge" id="carDistance-val">0 km/week</span>
-                  </div>
-                  <input type="range" id="carDistance" min="0" max="600" value="120" class="custom-range-slider">
-                </div>
-
-
-
-                <div class="slider-group">
-                  <div class="slider-header">
-                    <span class="slider-label">Public Transport (Bus/Train)</span>
-                    <span class="slider-value-badge" id="transitDistance-val">0 km/week</span>
-                  </div>
-                  <input type="range" id="transitDistance" min="0" max="400" value="40" class="custom-range-slider">
+                  <span id="carType-hint" style="display:none;">Select the type of fuel your primary vehicle uses</span>
                 </div>
 
                 <div class="slider-group">
                   <div class="slider-header">
-                    <span class="slider-label">Annual Flight Duration</span>
-                    <span class="slider-value-badge" id="flightHours-val">0 hours/year</span>
+                    <label class="slider-label" for="carDistance">Car Commute Distance</label>
+                    <span class="slider-value-badge" id="carDistance-val" aria-live="polite">120 km/week</span>
                   </div>
-                  <input type="range" id="flightHours" min="0" max="80" value="8" class="custom-range-slider">
+                  <input type="range" id="carDistance" min="0" max="600" value="120" class="custom-range-slider"
+                    aria-label="Car commute distance in km per week" aria-valuemin="0" aria-valuemax="600"
+                    aria-valuenow="120" aria-valuetext="120 km per week">
+                </div>
+
+                <div class="slider-group">
+                  <div class="slider-header">
+                    <label class="slider-label" for="transitDistance">Public Transport (Bus/Train)</label>
+                    <span class="slider-value-badge" id="transitDistance-val" aria-live="polite">40 km/week</span>
+                  </div>
+                  <input type="range" id="transitDistance" min="0" max="400" value="40" class="custom-range-slider"
+                    aria-label="Public transport distance in km per week" aria-valuemin="0" aria-valuemax="400"
+                    aria-valuenow="40" aria-valuetext="40 km per week">
+                </div>
+
+                <div class="slider-group">
+                  <div class="slider-header">
+                    <label class="slider-label" for="flightHours">Annual Flight Duration</label>
+                    <span class="slider-value-badge" id="flightHours-val" aria-live="polite">8 hours/year</span>
+                  </div>
+                  <input type="range" id="flightHours" min="0" max="80" value="8" class="custom-range-slider"
+                    aria-label="Annual flight hours" aria-valuemin="0" aria-valuemax="80" aria-valuenow="8"
+                    aria-valuetext="8 hours per year">
                 </div>
               </div>
 
               <!-- STEP 2: Energy -->
-              <div class="wizard-step-content" id="wizard-step-2">
-                <h3 style="color: var(--primary-color-light); margin-bottom: 1rem;">Home Energy Consumption</h3>
+              <div class="wizard-step-content" id="wizard-step-2" role="group" aria-labelledby="step2-heading">
+                <h3 id="step2-heading" style="color: var(--primary-color-light); margin-bottom: 1rem;">Home Energy
+                  Consumption</h3>
 
                 <div class="slider-group">
                   <div class="slider-header">
-                    <span class="slider-label">Electricity Consumption</span>
-                    <span class="slider-value-badge" id="electricityKwh-val">0 kWh/month</span>
+                    <label class="slider-label" for="electricityKwh">Electricity Consumption</label>
+                    <span class="slider-value-badge" id="electricityKwh-val" aria-live="polite">300 kWh/month</span>
                   </div>
-                  <input type="range" id="electricityKwh" min="50" max="1000" value="300" class="custom-range-slider">
+                  <input type="range" id="electricityKwh" min="50" max="1000" value="300" class="custom-range-slider"
+                    aria-label="Monthly electricity consumption in kWh" aria-valuemin="50" aria-valuemax="1000"
+                    aria-valuenow="300" aria-valuetext="300 kWh per month">
                 </div>
 
                 <div class="input-field-group">
@@ -183,12 +201,13 @@
 
                 <div class="slider-group">
                   <div class="slider-header">
-                    <span class="slider-label">Heating Oil / LPG Consumption</span>
-                    <span class="slider-value-badge" id="heatingFuel-val">0 Liters/month</span>
+                    <label class="slider-label" for="heatingFuel">Heating Oil / LPG Consumption</label>
+                    <span class="slider-value-badge" id="heatingFuel-val" aria-live="polite">0 Liters/month</span>
                   </div>
-                  <input type="range" id="heatingFuel" min="0" max="250" value="0" class="custom-range-slider">
+                  <input type="range" id="heatingFuel" min="0" max="250" value="0" class="custom-range-slider"
+                    aria-label="Monthly heating fuel consumption in liters" aria-valuemin="0" aria-valuemax="250"
+                    aria-valuenow="0" aria-valuetext="0 liters per month">
                 </div>
-
 
                 <div class="input-field-group">
                   <label for="heatingType">Primary Heating Source</label>
@@ -203,24 +222,25 @@
 
 
               <!-- STEP 3: Diet -->
-              <div class="wizard-step-content" id="wizard-step-3">
-                <h3 style="color: var(--primary-color-light); margin-bottom: 1rem;">Dietary Choices</h3>
+              <div class="wizard-step-content" id="wizard-step-3" role="group" aria-labelledby="step3-heading">
+                <h3 id="step3-heading" style="color: var(--primary-color-light); margin-bottom: 1rem;">Dietary Choices
+                </h3>
                 <p style="margin-bottom: 1rem; font-size: var(--font-size-sm);">Food production represents up to a third
                   of global greenhouse gas emissions. Choose the profile that matches your eating habits:</p>
 
                 <input type="hidden" id="dietType" value="average">
 
-                <div class="options-grid">
-                  <div class="option-card" data-diet="meatLover">
-                    <svg viewBox="0 0 24 24">
+                <div class="options-grid" role="radiogroup" aria-labelledby="step3-heading">
+                  <div class="option-card" data-diet="meatLover" role="radio" aria-checked="false" tabindex="0">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                       <path d="M12 2v20" />
                       <path d="M5 5.5A3.5 3.5 0 0 1 8.5 2H12v7H8.5A3.5 3.5 0 0 1 5 5.5Z" />
                     </svg>
                     <span>Meat Lover</span>
                     <p style="font-size: 10px; color: var(--text-dim);">Meat in most meals</p>
                   </div>
-                  <div class="option-card selected" data-diet="average">
-                    <svg viewBox="0 0 24 24">
+                  <div class="option-card selected" data-diet="average" role="radio" aria-checked="true" tabindex="0">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                       <path d="M12 2v20" />
                       <path d="M5 5.5A3.5 3.5 0 0 1 8.5 2H12v7H8.5A3.5 3.5 0 0 1 5 5.5Z" />
                       <path d="M12 9h3.5A3.5 3.5 0 0 1 19 12.5v3a3.5 3.5 0 0 1-3.5 3.5H12v-7Z" />
@@ -228,16 +248,16 @@
                     <span>Average Diet</span>
                     <p style="font-size: 10px; color: var(--text-dim);">Moderate meat consumption</p>
                   </div>
-                  <div class="option-card" data-diet="vegetarian">
-                    <svg viewBox="0 0 24 24">
+                  <div class="option-card" data-diet="vegetarian" role="radio" aria-checked="false" tabindex="0">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                       <path
                         d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 3.5 1 8a7.5 7.5 0 0 1-7.7 9.8l-1.3.2Z" />
                     </svg>
                     <span>Vegetarian</span>
                     <p style="font-size: 10px; color: var(--text-dim);">No meat, includes dairy</p>
                   </div>
-                  <div class="option-card" data-diet="vegan">
-                    <svg viewBox="0 0 24 24">
+                  <div class="option-card" data-diet="vegan" role="radio" aria-checked="false" tabindex="0">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                       <path d="m12 2 3 5H9l3-5Z" />
                       <path d="m12 7 4 6H8l4-6Z" />
                     </svg>
@@ -248,31 +268,33 @@
               </div>
 
               <!-- STEP 4: Consumption & Waste -->
-              <div class="wizard-step-content" id="wizard-step-4">
-                <h3 style="color: var(--primary-color-light); margin-bottom: 1rem;">Consumption & Recycling</h3>
+              <div class="wizard-step-content" id="wizard-step-4" role="group" aria-labelledby="step4-heading">
+                <h3 id="step4-heading" style="color: var(--primary-color-light); margin-bottom: 1rem;">Consumption &amp;
+                  Recycling</h3>
                 <p style="margin-bottom: 1rem; font-size: var(--font-size-sm);">Your buying frequency and waste
                   recycling habits determine manufacturing and landfill carbon weights:</p>
 
                 <input type="hidden" id="recycleRate" value="average">
 
-                <div class="options-grid">
-                  <div class="option-card" data-recycle="high">
-                    <svg viewBox="0 0 24 24">
+                <div class="options-grid" role="radiogroup" aria-labelledby="step4-heading">
+                  <div class="option-card" data-recycle="high" role="radio" aria-checked="false" tabindex="0">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                       <rect x="3" y="3" width="7" height="9" rx="1" />
                     </svg>
                     <span>High Waste</span>
                     <p style="font-size: 10px; color: var(--text-dim);">Rarely recycle, frequent purchases</p>
                   </div>
-                  <div class="option-card selected" data-recycle="average">
-                    <svg viewBox="0 0 24 24">
+                  <div class="option-card selected" data-recycle="average" role="radio" aria-checked="true"
+                    tabindex="0">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                       <path d="M7 11H2V6" />
                       <path d="M2.18 10.5A9.5 9.5 0 0 1 12 3a9.43 9.43 0 0 1 7.78 4" />
                     </svg>
                     <span>Average Waste</span>
                     <p style="font-size: 10px; color: var(--text-dim);">Moderate recycling efforts</p>
                   </div>
-                  <div class="option-card" data-recycle="low">
-                    <svg viewBox="0 0 24 24">
+                  <div class="option-card" data-recycle="low" role="radio" aria-checked="false" tabindex="0">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                       <circle cx="12" cy="12" r="3" />
                     </svg>
                     <span>Low Waste</span>
@@ -325,13 +347,13 @@
       </section>
 
       <!-- VIEW 2: Dashboard Overview -->
-      <section id="dashboard-view" class="view-section">
+      <section id="dashboard-view" class="view-section" aria-labelledby="dashboard-heading">
         <div class="dash-card-header" style="margin-bottom: 0.5rem;">
           <div>
-            <h2>My Carbon Footprint</h2>
+            <h2 id="dashboard-heading">My Carbon Footprint</h2>
             <p>Annual emissions overview, simulation, and category metrics.</p>
           </div>
-          <span class="badge badge-success" style="font-size: var(--font-size-sm);">Active Tracker</span>
+          <span class="badge badge-success" style="font-size: var(--font-size-sm);" role="status">Active Tracker</span>
         </div>
 
         <div class="dashboard-grid">
@@ -342,14 +364,15 @@
             <!-- Gauge & Description Row -->
             <div class="glass-card primary-border-glow"
               style="display: flex; gap: 2rem; align-items: center; flex-wrap: wrap;">
-              <div class="metric-circle-container">
-                <svg class="live-gauge-svg" style="width: 140px; height: 140px;">
+              <div class="metric-circle-container" role="img" aria-label="Carbon footprint gauge">
+                <svg class="live-gauge-svg" style="width: 140px; height: 140px;" aria-hidden="true" focusable="false">
                   <circle class="live-gauge-bg" cx="70" cy="70" r="60" style="stroke-width: 10;"></circle>
                   <circle class="live-gauge-fill" id="dash-gauge-fill-arc" cx="70" cy="70" r="60"
                     style="stroke-width: 10; stroke-dasharray: 377; stroke-dashoffset: 377;"></circle>
                 </svg>
                 <div class="live-gauge-text">
-                  <span class="metric-circle-value" id="dash-total-tonnes">0.0</span>
+                  <span class="metric-circle-value" id="dash-total-tonnes" aria-live="polite"
+                    aria-atomic="true">0.0</span>
                   <span class="metric-circle-unit">t CO₂/yr</span>
                 </div>
               </div>
@@ -365,79 +388,82 @@
             <div class="glass-card">
               <div class="dash-card-header">
                 <h3 class="dash-card-title">
-                  <!-- Leaf icon -->
-                  <svg viewBox="0 0 24 24">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                     <path
                       d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 3.5 1 8a7.5 7.5 0 0 1-7.7 9.8l-1.3.2Z" />
                   </svg>
                   Emissions by Category
                 </h3>
               </div>
-              <div class="category-list">
+              <div class="category-list" role="list" aria-label="Emissions breakdown by category">
 
                 <!-- Category: Transport -->
-                <div class="category-item">
+                <div class="category-item" role="listitem">
                   <div class="category-info">
                     <div class="category-name-wrapper">
-                      <svg class="category-icon" viewBox="0 0 24 24">
+                      <svg class="category-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                         <rect x="1" y="3" width="15" height="13" rx="2" ry="2" transform="rotate(90 8.5 9.5)" />
                         <path d="M19 8h2a2 2 0 0 1 2 2v2" />
                       </svg>
                       <span>Transportation</span>
                     </div>
-                    <span class="category-value" id="dash-val-transport">0 t</span>
+                    <span class="category-value" id="dash-val-transport" aria-live="polite">0 t</span>
                   </div>
-                  <div class="category-bar-bg">
+                  <div class="category-bar-bg" role="progressbar" aria-label="Transportation emissions"
+                    aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
                     <div class="category-bar-fill bar-transport" id="dash-bar-transport"></div>
                   </div>
                 </div>
 
                 <!-- Category: Energy -->
-                <div class="category-item">
+                <div class="category-item" role="listitem">
                   <div class="category-info">
                     <div class="category-name-wrapper">
-                      <svg class="category-icon" viewBox="0 0 24 24">
+                      <svg class="category-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                         <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z" />
                       </svg>
                       <span>Home Energy</span>
                     </div>
-                    <span class="category-value" id="dash-val-energy">0 t</span>
+                    <span class="category-value" id="dash-val-energy" aria-live="polite">0 t</span>
                   </div>
-                  <div class="category-bar-bg">
+                  <div class="category-bar-bg" role="progressbar" aria-label="Home energy emissions" aria-valuenow="0"
+                    aria-valuemin="0" aria-valuemax="100">
                     <div class="category-bar-fill bar-energy" id="dash-bar-energy"></div>
                   </div>
                 </div>
 
                 <!-- Category: Food -->
-                <div class="category-item">
+                <div class="category-item" role="listitem">
                   <div class="category-info">
                     <div class="category-name-wrapper">
-                      <svg class="category-icon" viewBox="0 0 24 24">
+                      <svg class="category-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                         <path d="M12 2v20" />
                         <path d="M5 5.5A3.5 3.5 0 0 1 8.5 2H12v7H8.5A3.5 3.5 0 0 1 5 5.5Z" />
                       </svg>
                       <span>Dietary Food</span>
                     </div>
-                    <span class="category-value" id="dash-val-food">0 t</span>
+                    <span class="category-value" id="dash-val-food" aria-live="polite">0 t</span>
                   </div>
-                  <div class="category-bar-bg">
+                  <div class="category-bar-bg" role="progressbar" aria-label="Food emissions" aria-valuenow="0"
+                    aria-valuemin="0" aria-valuemax="100">
                     <div class="category-bar-fill bar-food" id="dash-bar-food"></div>
                   </div>
                 </div>
 
                 <!-- Category: Waste -->
-                <div class="category-item">
+                <div class="category-item" role="listitem">
                   <div class="category-info">
                     <div class="category-name-wrapper">
-                      <svg class="category-icon" viewBox="0 0 24 24">
+                      <svg class="category-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                         <path d="M7 11H2V6" />
                         <path d="M2.18 10.5A9.5 9.5 0 0 1 12 3a9.43 9.43 0 0 1 7.78 4" />
                       </svg>
                       <span>Waste & Buying</span>
                     </div>
-                    <span class="category-value" id="dash-val-waste">0 t</span>
+                    <span class="category-value" id="dash-val-waste" aria-live="polite">0 t</span>
                   </div>
-                  <div class="category-bar-bg">
+                  <div class="category-bar-bg" role="progressbar" aria-label="Waste emissions" aria-valuenow="0"
+                    aria-valuemin="0" aria-valuemax="100">
                     <div class="category-bar-fill bar-waste" id="dash-bar-waste"></div>
                   </div>
                 </div>
@@ -703,15 +729,27 @@
             <p style="margin-bottom:1.5rem;">Clears all your inputted calculator profiles, saved habits logs, XP
               progress, level status, and your virtual forest trees. This action is immediate and cannot be restored.
             </p>
-            <button class="btn" id="settings-reset-btn"
+            <button class="btn" id="settings-reset-btn" aria-describedby="reset-warning"
               style="background: rgba(239, 68, 68, 0.15); color: var(--color-danger); border: 1px solid rgba(239, 68, 68, 0.3);">
               Reset All Profile Data
+            </button>
+            <p id="reset-warning" style="display:none;">Warning: This cannot be undone</p>
+          </div>
+
+          <!-- Run Tests Panel -->
+          <div class="glass-card">
+            <h3 style="margin-bottom:1rem; color: var(--accent-color);">🧪 Test Suite</h3>
+            <p style="margin-bottom:1.5rem;">Run automated unit, integration, and accessibility tests for EcoTrace.
+              Covers calculator math, state integrity, gamification logic, and WCAG DOM auditing.</p>
+            <button class="btn btn-primary" id="settings-run-tests-btn" aria-label="Run automated test suite">
+              Run All Tests
             </button>
           </div>
 
           <div class="glass-card">
             <h3 style="margin-bottom:1rem; color: var(--secondary-color);">Backup & Data Integrity</h3>
-            <p style="margin-bottom:1.5rem;">Export your validated data logs as a JSON backup payload with cryptographic checksum integrity, or restore a previous session.</p>
+            <p style="margin-bottom:1.5rem;">Export your validated data logs as a JSON backup payload with cryptographic
+              checksum integrity, or restore a previous session.</p>
             <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
               <button class="btn btn-secondary" id="settings-export-btn">
                 Export Data Backup
@@ -720,8 +758,11 @@
                 Import Data Backup
               </button>
             </div>
-            <textarea id="settings-backup-area" class="input-textbox" style="width: 100%; height: 100px; margin-top: 1.5rem; display: none; font-family: monospace; font-size: 11px;" placeholder="Paste JSON backup payload here..."></textarea>
-            <button class="btn btn-primary" id="settings-import-confirm" style="margin-top: 1rem; display: none;">Confirm Import</button>
+            <textarea id="settings-backup-area" class="input-textbox"
+              style="width: 100%; height: 100px; margin-top: 1.5rem; display: none; font-family: monospace; font-size: 11px;"
+              placeholder="Paste JSON backup payload here..."></textarea>
+            <button class="btn btn-primary" id="settings-import-confirm"
+              style="margin-top: 1rem; display: none;">Confirm Import</button>
           </div>
 
           <div class="glass-card">
@@ -758,6 +799,7 @@
   <script src="js/charts.js"></script>
   <script src="js/planner.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/tests.js"></script>
 </body>
 
 </html>

@@ -18,198 +18,144 @@ const Badges = {
 
 class EcoPlanner {
   constructor() {
-    this.state = {
-      xp: 0,
-      level: 1,
-      streak: 0,
-      lastActiveDate: null,
-      treesPlanted: 0,
-      loggedActions: [], // { id, habitId, date, co2Saved, pointsEarned }
-      unlockedBadges: [],
-      cumulativeCO2Saved: 0
-    };
-    this.loadState();
+    // State is dynamically loaded from StateManager
   }
 
-  loadState() {
-    const defaultState = {
-      xp: 0,
-      level: 1,
-      streak: 0,
-      lastActiveDate: null,
-      treesPlanted: 0,
-      loggedActions: [],
-      unlockedBadges: [],
-      cumulativeCO2Saved: 0
-    };
-    this.state = window.StateManager.loadState('ecotrace_planner_state', defaultState, 'planner');
-  }
-
-  saveState() {
-    try {
-      window.StateManager.saveState('ecotrace_planner_state', this.state, 'planner');
-    } catch (e) {
-      console.error("StateManager rejected save action:", e);
-    }
+  get state() {
+    return window.StateManager.getPlanner();
   }
 
   logAction(habitId) {
     const habit = EcoHabits[habitId];
     if (!habit) return null;
 
-    window.StateManager.beginTransaction();
-    try {
-      const todayStr = new Date().toDateString();
-      
-      // Create new action log entry
-      const action = {
-        id: 'act_' + Date.now() + Math.random().toString(36).substr(2, 5),
-        habitId: habitId,
-        title: habit.title,
-        date: todayStr,
-        co2Saved: habit.co2,
-        pointsEarned: habit.points
-      };
+    const todayStr = new Date().toDateString();
 
-      this.state.loggedActions.unshift(action);
-      this.state.xp += habit.points;
-      this.state.cumulativeCO2Saved += habit.co2;
+    // Create deep copy for mutation to pass validation
+    const stateCopy = JSON.parse(JSON.stringify(this.state));
 
-      // Check level progression (every 100 XP is a level)
-      const newLevel = Math.floor(this.state.xp / 100) + 1;
-      if (newLevel > this.state.level) {
-        this.state.level = newLevel;
-      }
+    const action = {
+      id: 'act_' + Date.now() + Math.random().toString(36).substr(2, 5),
+      habitId: habitId,
+      title: habit.title,
+      date: todayStr,
+      co2Saved: habit.co2,
+      pointsEarned: habit.points
+    };
 
-      // Check Streaks
-      this.updateStreaks();
+    stateCopy.loggedActions.unshift(action);
+    stateCopy.xp += habit.points;
+    stateCopy.cumulativeCO2Saved += habit.co2;
 
-      // Check Badges Unlocked
-      this.checkBadges();
-
-      this.saveState();
-      window.StateManager.commitTransaction();
-      return action;
-    } catch (e) {
-      window.StateManager.rollbackTransaction();
-      console.error("Failed to commit logAction transaction:", e);
-      this.loadState(); // Reload correct state
-      return null;
+    // Check level progression (every 100 XP is a level)
+    const newLevel = Math.floor(stateCopy.xp / 100) + 1;
+    if (newLevel > stateCopy.level) {
+      stateCopy.level = newLevel;
     }
+
+    // Check Streaks
+    this.updateStreaksState(stateCopy);
+
+    // Check Badges Unlocked
+    this.checkBadgesState(stateCopy);
+
+    window.StateManager.setPlanner(stateCopy);
+    return action;
   }
 
   deleteAction(actionId) {
-    const index = this.state.loggedActions.findIndex(act => act.id === actionId);
+    const stateCopy = JSON.parse(JSON.stringify(this.state));
+    const index = stateCopy.loggedActions.findIndex(act => act.id === actionId);
     if (index === -1) return false;
 
-    window.StateManager.beginTransaction();
-    try {
-      const action = this.state.loggedActions[index];
-      this.state.xp = Math.max(0, this.state.xp - action.pointsEarned);
-      this.state.cumulativeCO2Saved = Math.max(0, this.state.cumulativeCO2Saved - action.co2Saved);
-      
-      // Recalculate level
-      this.state.level = Math.floor(this.state.xp / 100) + 1;
+    const action = stateCopy.loggedActions[index];
+    stateCopy.xp = Math.max(0, stateCopy.xp - action.pointsEarned);
+    stateCopy.cumulativeCO2Saved = Math.max(0, stateCopy.cumulativeCO2Saved - action.co2Saved);
 
-      this.state.loggedActions.splice(index, 1);
-      this.saveState();
-      window.StateManager.commitTransaction();
-      return true;
-    } catch (e) {
-      window.StateManager.rollbackTransaction();
-      console.error("Failed to commit deleteAction transaction:", e);
-      this.loadState();
-      return false;
-    }
+    // Recalculate level
+    stateCopy.level = Math.floor(stateCopy.xp / 100) + 1;
+
+    stateCopy.loggedActions.splice(index, 1);
+
+    window.StateManager.setPlanner(stateCopy);
+    return true;
   }
 
-  updateStreaks() {
+  updateStreaksState(stateCopy) {
     const todayStr = new Date().toDateString();
-    
-    if (!this.state.lastActiveDate) {
-      this.state.streak = 1;
+
+    if (!stateCopy.lastActiveDate) {
+      stateCopy.streak = 1;
     } else {
-      const lastDate = new Date(this.state.lastActiveDate);
+      const lastDate = new Date(stateCopy.lastActiveDate);
       const today = new Date(todayStr);
       const diffTime = Math.abs(today - lastDate);
       const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
       if (diffDays === 1) {
-        // Consecutive day
-        this.state.streak += 1;
+        stateCopy.streak += 1;
       } else if (diffDays > 1) {
-        // Streak broken
-        this.state.streak = 1;
+        stateCopy.streak = 1;
       }
-      // If diffDays === 0, keep same streak (logged multiple habits in one day)
     }
-    
-    this.state.lastActiveDate = todayStr;
+
+    stateCopy.lastActiveDate = todayStr;
   }
 
   plantTree() {
+    const stateCopy = JSON.parse(JSON.stringify(this.state));
     const treeCost = 50;
-    if (this.state.xp < treeCost) {
+    if (stateCopy.xp < treeCost) {
       return { success: false, message: "Not enough XP! Earn 50 XP to plant a tree." };
     }
 
-    window.StateManager.beginTransaction();
-    try {
-      this.state.xp -= treeCost;
-      this.state.treesPlanted += 1;
+    stateCopy.xp -= treeCost;
+    stateCopy.treesPlanted += 1;
 
-      // Trigger level adjustment if XP dropped below boundary
-      this.state.level = Math.floor(this.state.xp / 100) + 1;
+    // Trigger level adjustment if XP dropped below boundary
+    stateCopy.level = Math.floor(stateCopy.xp / 100) + 1;
 
-      this.checkBadges();
-      this.saveState();
-      window.StateManager.commitTransaction();
-      return { success: true, message: "Tree successfully planted!" };
-    } catch (e) {
-      window.StateManager.rollbackTransaction();
-      console.error("Failed to commit plantTree transaction:", e);
-      this.loadState();
-      return { success: false, message: "Failed to plant tree due to state integrity error." };
-    }
+    this.checkBadgesState(stateCopy);
+    window.StateManager.setPlanner(stateCopy);
+    return { success: true, message: "Tree successfully planted!" };
   }
 
-  checkBadges() {
+  checkBadgesState(stateCopy) {
     const newlyUnlocked = [];
 
     // Badge 1: Eco Rookie
-    if (this.state.loggedActions.length >= 1 && !this.state.unlockedBadges.includes('eco_rookie')) {
+    if (stateCopy.loggedActions.length >= 1 && !stateCopy.unlockedBadges.includes('eco_rookie')) {
       newlyUnlocked.push('eco_rookie');
     }
 
     // Badge 2: Green Streak
-    if (this.state.streak >= 3 && !this.state.unlockedBadges.includes('green_streak')) {
+    if (stateCopy.streak >= 3 && !stateCopy.unlockedBadges.includes('green_streak')) {
       newlyUnlocked.push('green_streak');
     }
 
     // Badge 3: Carbon Cutter
-    if (this.state.cumulativeCO2Saved >= 20 && !this.state.unlockedBadges.includes('carbon_cutter')) {
+    if (stateCopy.cumulativeCO2Saved >= 20 && !stateCopy.unlockedBadges.includes('carbon_cutter')) {
       newlyUnlocked.push('carbon_cutter');
     }
 
     // Badge 4: Forest Planter
-    if (this.state.treesPlanted >= 1 && !this.state.unlockedBadges.includes('forest_planter')) {
+    if (stateCopy.treesPlanted >= 1 && !stateCopy.unlockedBadges.includes('forest_planter')) {
       newlyUnlocked.push('forest_planter');
     }
 
     // Badge 5: Eco Warrior
-    if (this.state.level >= 3 && !this.state.unlockedBadges.includes('eco_warrior')) {
+    if (stateCopy.level >= 3 && !stateCopy.unlockedBadges.includes('eco_warrior')) {
       newlyUnlocked.push('eco_warrior');
     }
 
     if (newlyUnlocked.length > 0) {
-      this.state.unlockedBadges = [...this.state.unlockedBadges, ...newlyUnlocked];
+      stateCopy.unlockedBadges = [...stateCopy.unlockedBadges, ...newlyUnlocked];
       return newlyUnlocked;
     }
     return [];
   }
 
   getAnnualOffset() {
-    // A single tree offsets ~22 kg of CO2 per year
     return this.state.treesPlanted * 22;
   }
 }

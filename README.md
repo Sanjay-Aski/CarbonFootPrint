@@ -17,6 +17,13 @@ EcoTrace is built using vanilla HTML5, CSS3, and ES6+ JavaScript. This guarantee
 * **Custom Interactive SVG Charts:** A dynamic radial gauge, a multi-segment donut chart, and scale bars that update in real time with smooth CSS transitions—no bulky third-party chart libraries.
 * **Gamification Core:** Integrates level milestones (XP), daily action logs, hot streaks, and unlocked badges to keep users motivated.
 
+### Unified State Management & Data Integrity (`stateManager.js`)
+To ensure absolute data reliability, security, and reactive views, we engineered a custom State Management system:
+* **Schema Validation:** Enforces strict type, format, and boundary checks for both profile inputs and planner logs. Sane ranges are enforced (e.g. capping weekly commutes and flight times, verifying category names) to prevent NaN/corruption issues.
+* **Self-Healing Mechanics:** Auto-corrects inconsistent states (such as leveling misalignment relative to total XP) on load, filling missing keys with default structures.
+* **Observer Pattern (Pub/Sub):** Reactive state container. Any mutators notify subscribers automatically, letting views in `app.js` render seamlessly without manual reload code.
+* **Backup Checksums:** Allows JSON exporting/importing of the entire user database. Uses a cyclic 32-bit checksum to verify the payload during imports, rejecting corrupted or tampered inputs.
+
 ---
 
 ## 3. How the Solution Works
